@@ -111,7 +111,11 @@ public class ConnectivityReceiver {
 
     /// Send message to itself.
     public func appendMessage(_ message: ConnectivityMessage) {
-        log.append(message)
+        var prepared = message.withChannel(channel)
+        if prepared.destination == nil {
+            prepared = prepared.withDestination(destination)
+        }
+        log.append(prepared)
         processReceivedData()
     }
 
@@ -154,10 +158,9 @@ public class ConnectivityReceiver {
     private func processReceivedData() {
         // Merge all messages together, the `reduce()` and `updateValues(with:)`
         // will decide which are the latest ones.
-        var mergedLog = receivedLog.filter {
-            msg in msg.destination == destination
-        }
+        var mergedLog = receivedLog.filter(matchesReceiver)
         mergedLog += log
+        mergedLog = mergedLog.filter(matchesReceiver)
         mergedLog.reduce(ifLonger: maxLogLength)
         // Save for future, otherwise if the app will restart it will have no messages.
         log = mergedLog
@@ -176,6 +179,11 @@ public class ConnectivityReceiver {
             newRecords.replaceIfNewest(message.makeRecord(), for: message.key)
         }
         records = newRecords
+    }
+
+    private func matchesReceiver(_ message: ConnectivityMessage) -> Bool {
+        message.destination == destination
+            && message.channel == channel
     }
 }
 

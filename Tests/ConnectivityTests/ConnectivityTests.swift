@@ -10,6 +10,10 @@ extension ConnectivityMessageKey {
     static let customTestKey: Self = "custom-key"
 }
 
+extension ConnectivityChannel {
+    static let customTestChannel: Self = "custom-test-channel"
+}
+
 @Test func connectivityMessageKeySupportsStringLiteralAndCodableRoundtrip() throws {
     let key: ConnectivityMessageKey = .customTestKey
     #expect(key.rawValue == "custom-key")
@@ -20,12 +24,23 @@ extension ConnectivityMessageKey {
     #expect(decoded == key)
 }
 
+@Test func connectivityChannelSupportsStringLiteralAndCodableRoundtrip() throws {
+    let channel: ConnectivityChannel = .customTestChannel
+    #expect(channel.rawValue == "custom-test-channel")
+    #expect(channel.description == "custom-test-channel")
+
+    let encoded = try JSONEncoder().encode(channel)
+    let decoded = try JSONDecoder().decode(ConnectivityChannel.self, from: encoded)
+    #expect(decoded == channel)
+}
+
 @Test func connectivityMessageEncodesAndDecodesThroughDictionary() throws {
     let payload = Payload(value: 42)
     let message = try ConnectivityMessage(
         key: .sharedSettings,
         value: payload,
-        destination: .watchOS
+        destination: .watchOS,
+        channel: .settings
     )
 
     let decodedPayload = try JSONDecoder().decode(
@@ -39,6 +54,7 @@ extension ConnectivityMessageKey {
     #expect(decodedFromDictionary.key == message.key)
     #expect(decodedFromDictionary.jsonValue == message.jsonValue)
     #expect(decodedFromDictionary.destination == message.destination)
+    #expect(decodedFromDictionary.channel == message.channel)
 }
 
 @Test func connectivityMessageReductionKeepsNewestPerKey() {

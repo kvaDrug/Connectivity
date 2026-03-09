@@ -77,6 +77,9 @@ public struct ConnectivityMessage {
     /// Where the message should be delivered. Usually set automatically in the process of sending.
     public var destination: ConnectivityCounterpart?
 
+    /// Channel that the message belongs to.
+    public var channel: ConnectivityChannel?
+
     /// Creates dictionary representation in property-list object style
     public var dictionary: [String: Any] {
         var dict: [String: Any] = [
@@ -87,25 +90,31 @@ public struct ConnectivityMessage {
         if let someDest = destination?.rawValue {
             dict["->?"] = someDest
         }
+        if let someChannel = channel?.rawValue {
+            dict["ch"] = someChannel
+        }
         return dict
     }
 
     public init(
         key: ConnectivityMessageKey,
         jsonValue: String,
-        destination: ConnectivityCounterpart? = nil
+        destination: ConnectivityCounterpart? = nil,
+        channel: ConnectivityChannel? = nil
     ) {
         self.key = key
         self.jsonValue = jsonValue
         timestamp = Date().timeIntervalSinceReferenceDate
         self.destination = destination
+        self.channel = channel
     }
 
     /// - Throws: Encoding errors.
     public init<Value: Codable>(
         key: ConnectivityMessageKey,
         value: Value,
-        destination: ConnectivityCounterpart? = nil
+        destination: ConnectivityCounterpart? = nil,
+        channel: ConnectivityChannel? = nil
     ) throws {
         let jsonData = try JSONEncoder().encode(value)
         guard let jsonStr = String(bytes: jsonData, encoding: .utf8) else {
@@ -115,6 +124,7 @@ public struct ConnectivityMessage {
         self.jsonValue = jsonStr
         timestamp = Date().timeIntervalSinceReferenceDate
         self.destination = destination
+        self.channel = channel
     }
 
     public init?(dict: [String: Any]) {
@@ -132,12 +142,22 @@ public struct ConnectivityMessage {
         {
             self.destination = destination
         }
+        if let channelRaw = dict["ch"] as? String {
+            channel = ConnectivityChannel(rawValue: channelRaw)
+        }
     }
 
     /// Set destination for the message.
     public func withDestination(_ newDest: ConnectivityCounterpart?) -> Self {
         var new = self
         new.destination = newDest
+        return new
+    }
+
+    /// Set channel for the message.
+    public func withChannel(_ newChannel: ConnectivityChannel?) -> Self {
+        var new = self
+        new.channel = newChannel
         return new
     }
 
@@ -152,6 +172,7 @@ extension ConnectivityMessage: Comparable, Hashable {
         lhs.key == rhs.key
             && lhs.timestamp == rhs.timestamp
             && lhs.destination == rhs.destination
+            && lhs.channel == rhs.channel
     }
 
     public static func < (lhs: ConnectivityMessage, rhs: ConnectivityMessage) -> Bool {
@@ -162,6 +183,7 @@ extension ConnectivityMessage: Comparable, Hashable {
         hasher.combine(key)
         hasher.combine(timestamp)
         hasher.combine(destination)
+        hasher.combine(channel)
     }
 }
 

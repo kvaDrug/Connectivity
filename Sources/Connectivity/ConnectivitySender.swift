@@ -69,7 +69,9 @@ public final class ConnectivitySender {
     }
 
     public func send(_ message: ConnectivityMessage) {
-        let message = message.withDestination(target)
+        let message = message
+            .withDestination(target)
+            .withChannel(channel)
 
         sendFastMessage(message)
 

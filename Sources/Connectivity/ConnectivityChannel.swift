@@ -9,10 +9,42 @@ import Foundation
 
 /// Connectivity channel, marked by string id, through wich ConnectivitySender and
 /// ConnectivityReceiver communicate.
-public enum ConnectivityChannel: String {
+public struct ConnectivityChannel: RawRepresentable, Codable, Hashable, Sendable,
+    ExpressibleByStringLiteral
+{
+    public let rawValue: String
+
+    public init(rawValue: String) {
+        self.rawValue = rawValue
+    }
+
+    public init(stringLiteral value: String) {
+        rawValue = value
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        rawValue = try container.decode(String.self)
+    }
+
+    public func encode(to encoder: any Encoder) throws {
+        var container = encoder.singleValueContainer()
+        try container.encode(rawValue)
+    }
+}
+
+// MARK: Default channels
+public extension ConnectivityChannel {
     /// Settings-like values.
-    case settings = "sett"
+    static let settings: Self = "sett"
 
     /// Logs emited from Apple Watch.
-    case watchLog = "wlog"
+    static let watchLog: Self = "wlog"
+}
+
+// MARK: CustomStringConvertible
+extension ConnectivityChannel: CustomStringConvertible {
+    public var description: String {
+        rawValue
+    }
 }
