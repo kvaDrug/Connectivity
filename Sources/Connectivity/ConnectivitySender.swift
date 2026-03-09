@@ -162,20 +162,25 @@ public extension ConnectivitySender {
     struct ComplicationUserInfoSettings: Sendable {
         /// The limit defined in `WCSession.remainingComplicationUserInfoTransfers` docs.
         /// The complications transfers are limited.
-        let dailyTransfersLimit = 50
+        public let dailyTransfersLimit = 50
 
         /// The transfers without throttling. First n transfers that will be send
         /// without any delay. Normally user should't use them all.
-        let quickTransfers: Int
+        public let quickTransfers: Int
 
-        var throttledTransfers: Int {
+        public var throttledTransfers: Int {
             max(0, dailyTransfersLimit - quickTransfers)
         }
 
         /// Throttling interval that applies to the last `(dailyTransfersLimit - quickTransfers)`
         /// transfers. If the user uses all `quickTransfers`, we need to make sure
         /// that data on the complications is still getting updated.
-        let throttlingInterval: TimeInterval
+        public let throttlingInterval: TimeInterval
+
+        public init(quickTransfers: Int, throttlingInterval: TimeInterval) {
+            self.quickTransfers = quickTransfers
+            self.throttlingInterval = throttlingInterval
+        }
 
         public static let `default` = ConnectivitySender.ComplicationUserInfoSettings(
             quickTransfers: 40,

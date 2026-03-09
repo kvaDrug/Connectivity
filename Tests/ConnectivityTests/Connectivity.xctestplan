@@ -1,0 +1,24 @@
+{
+  "configurations" : [
+    {
+      "id" : "069724EB-DB48-489B-890F-2F8F0A7EA98F",
+      "name" : "Test Scheme Action",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+    "performanceAntipatternCheckerEnabled" : true
+  },
+  "testTargets" : [
+    {
+      "target" : {
+        "containerPath" : "container:",
+        "identifier" : "ConnectivityTests",
+        "name" : "ConnectivityTests"
+      }
+    }
+  ],
+  "version" : 1
+}

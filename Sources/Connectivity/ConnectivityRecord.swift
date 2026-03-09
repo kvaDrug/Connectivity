@@ -13,6 +13,11 @@ public struct ConnectivityRecord: Equatable, Sendable, Codable {
     /// When the record was created, timeIntervalSinceReferenceDate
     public var timestamp: TimeInterval
 
+    public init(jsonValue: String, timestamp: TimeInterval) {
+        self.jsonValue = jsonValue
+        self.timestamp = timestamp
+    }
+
     public enum CodingKeys: String, CodingKey {
         case jsonValue = "v"
         case timestamp = "t"
