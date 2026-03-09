@@ -1,0 +1,24 @@
+{
+  "originHash" : "8d2fd440c50b83df12cc86f63606a9f17255acd015d6f07ef8e03bae4fe1a463",
+  "pins" : [
+    {
+      "identity" : "consolelog",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/kvaDrug/ConsoleLog.git",
+      "state" : {
+        "revision" : "829029e4d5cf64787372f947ca35ba9e1711b627",
+        "version" : "1.0.1"
+      }
+    },
+    {
+      "identity" : "filestorage",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/kvaDrug/FileStorage.git",
+      "state" : {
+        "revision" : "a365721a2b68658b3dadb131f865ea04a731d25e",
+        "version" : "1.0.0"
+      }
+    }
+  ],
+  "version" : 3
+}
