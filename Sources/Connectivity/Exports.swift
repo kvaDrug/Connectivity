@@ -5,6 +5,5 @@
 //  Created by Uladzimir Kelin on 9.03.26.
 //
 
-@_exported public import Combine
-@_exported public import ConsoleLog
+@_exported import ConsoleLog
 import Foundation
