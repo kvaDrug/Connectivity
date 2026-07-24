@@ -99,7 +99,7 @@ final class ConnectivityBootstrap {
 `ConnectivityCommunicator` will:
 
 - send updates when `objectWillChange` emits
-- debounce outgoing updates (`900ms` by default)
+- throttle outgoing updates (`900ms` by default, latest value)
 - receive newest remote value and apply it with `updateValues(with:)`
 
 ## Manual Messaging

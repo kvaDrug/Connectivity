@@ -19,7 +19,7 @@ public final class ConnectivityCommunicator {
 
     public let sender: ConnectivitySender
 
-    public static let defaultDebounce: RunLoop.SchedulerTimeType.Stride = .milliseconds(900)
+    public static let defaultThrottle: RunLoop.SchedulerTimeType.Stride = .milliseconds(900)
 
     private let messageKey: ConnectivityMessageKey
 
@@ -28,7 +28,7 @@ public final class ConnectivityCommunicator {
     /// We use this update block to prevent whole class from being generic on `Portable`.
     private let applyReceivedPortableData: (Data) -> Void
 
-    private let sendingDebounce: RunLoop.SchedulerTimeType.Stride
+    private let sendingThrottle: RunLoop.SchedulerTimeType.Stride
 
     /// Prevents loops such as when recevied data gets sent again.
     private var isProcessingReceivedData: Bool = false
@@ -38,10 +38,10 @@ public final class ConnectivityCommunicator {
     public init<Observable: Portable>(
         observable: Observable,
         key: ConnectivityMessageKey = .sharedSettings,
-        debounce: RunLoop.SchedulerTimeType.Stride = defaultDebounce
+        throttle: RunLoop.SchedulerTimeType.Stride = defaultThrottle
     ) where Observable.PortableRepresentation: Codable {
         messageKey = key
-        sendingDebounce = debounce
+        sendingThrottle = throttle
         #if os(watchOS)
         receiver = ConnectivityReceiver(
             receiveIn: .watchOS,
@@ -107,7 +107,7 @@ private extension ConnectivityCommunicator {
     // Automatically sends Portable updates to the counterpart.
     func setupSending(with objectWillChange: AnyPublisher<Void, Never>) {
         objectWillChange
-            .debounce(for: sendingDebounce, scheduler: RunLoop.main)
+            .throttle(for: sendingThrottle, scheduler: RunLoop.main, latest: true)
             // Reschedule on the next run loop to allow local state to finish updating.
             .delay(for: .milliseconds(0), scheduler: DispatchQueue.main)
             .sink { [weak self] _ in
