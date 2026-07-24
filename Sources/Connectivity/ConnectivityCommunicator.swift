@@ -35,6 +35,8 @@ public final class ConnectivityCommunicator {
 
     private var cancellables: [AnyCancellable] = []
 
+    /// Initializes a new Communicator with the given observable value that would be shared
+    /// between iOS and watchOS apps. For every change a throttled message would be sent under the given key.
     public init<Observable: Portable>(
         observable: Observable,
         key: ConnectivityMessageKey = .sharedSettings,
